@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Routes - Tutor Finder</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3B82F6',
+                        dark: '#111827',
+                        darker: '#0B0F19',
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body
+    class="bg-gray-50 text-gray-900 dark:bg-darker dark:text-gray-100 transition-colors duration-300 min-h-screen flex flex-col"
+    x-data="{ darkMode: true }">
+
+    <!-- Navbar -->
+    <nav
+        class="fixed w-full z-50 transition-all duration-300 bg-white/80 dark:bg-darker/80 backdrop-blur-md border-b border-gray-200 dark:border-gray-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo -->
+                <a href="/" class="flex-shrink-0 flex items-center gap-2 group">
+                    <div
+                        class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white font-bold group-hover:bg-blue-500 transition-colors">
+                        TF
+                    </div>
+                    <span class="font-bold text-xl tracking-tight">Tutor Finder API</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-grow pt-24 pb-20 px-4">
+        <div class="max-w-4xl mx-auto space-y-8" x-data="apiTester()">
+
+            <div class="text-center space-y-4">
+                <h1 class="text-3xl md:text-4xl font-bold">Available Routes</h1>
+                <p class="text-gray-600 dark:text-gray-400">Select an endpoint to test its functionality.</p>
+            </div>
+
+            <!-- Response Modal -->
+            <div x-show="showModal"
+                class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
+                x-transition.opacity style="display: none;">
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-2xl max-w-2xl w-full max-h-[80vh] flex flex-col overflow-hidden border border-gray-200 dark:border-gray-700"
+                    @click.away="showModal = false">
+
+                    <div
+                        class="p-6 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center bg-gray-50 dark:bg-gray-900/50">
+                        <h3 class="text-lg font-bold">API Response</h3>
+                        <button @click="showModal = false" class="text-gray-500 hover:text-red-500 transition-colors">
+                            <i class="fas fa-times text-xl"></i>
+                        </button>
+                    </div>
+
+                    <div class="p-6 overflow-y-auto font-mono text-sm">
+                        <div x-show="isLoading" class="flex flex-col items-center justify-center py-12 space-y-4">
+                            <i class="fas fa-circle-notch fa-spin text-4xl text-blue-500"></i>
+                            <p class="text-gray-500">Sending Request...</p>
+                        </div>
+
+                        <div x-show="!isLoading">
+                            <div class="mb-2">
+                                <span class="text-xs font-bold uppercase text-gray-500">Status Code</span>
+                                <span class="ml-2 font-bold"
+                                    :class="responseStatus >= 200 && responseStatus < 300 ? 'text-green-500' : 'text-red-500'"
+                                    x-text="responseStatus"></span>
+                            </div>
+                            <div class="bg-gray-50 dark:bg-gray-900 p-4 rounded-lg overflow-x-auto">
+                                <pre x-text="responseText" class="text-gray-700 dark:text-gray-300"></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div
+                        class="p-4 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/50 flex justify-end">
+                        <button @click="showModal = false"
+                            class="px-4 py-2 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 rounded-lg text-sm font-medium transition-colors">
+                            Close
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid gap-6">
+
+                <!-- Route Card: Create Payment Intent -->
+                <div
+                    class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden hover:border-blue-500 dark:hover:border-blue-500 transition-colors">
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center gap-3">
+                                <span
+                                    class="px-3 py-1 rounded-md text-sm font-bold bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400">POST</span>
+                                <code
+                                    class="text-sm font-mono text-gray-700 dark:text-gray-300">/api/create-payment-intent/</code>
+                            </div>
+                            <span
+                                class="text-xs text-gray-500 border border-gray-200 dark:border-gray-700 px-2 py-1 rounded">Stripe</span>
+                        </div>
+                        <p class="text-gray-600 dark:text-gray-400 mb-6">Create a PaymentIntent to start a mobile
+                            payment flow.</p>
+
+                        <div
+                            class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4 mb-4 font-mono text-xs overflow-x-auto text-gray-300">
+                            { "amount": 50.0, "currency": "usd" }
+                        </div>
+
+                        <div class="flex justify-end">
+                            <button
+                                @click="testEndpoint('/api/create-payment-intent/', { amount: 50.0, currency: 'usd' })"
+                                class="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors text-sm font-medium">
+                                <i class="fas fa-play mr-2"></i> Test Endpoint
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Route Card: Create Checkout Session -->
+                <div
+                    class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden hover:border-blue-500 dark:hover:border-blue-500 transition-colors">
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center gap-3">
+                                <span
+                                    class="px-3 py-1 rounded-md text-sm font-bold bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400">POST</span>
+                                <code
+                                    class="text-sm font-mono text-gray-700 dark:text-gray-300">/api/create-checkout-session/</code>
+                            </div>
+                            <span
+                                class="text-xs text-gray-500 border border-gray-200 dark:border-gray-700 px-2 py-1 rounded">Stripe
+                                Web</span>
+                        </div>
+                        <p class="text-gray-600 dark:text-gray-400 mb-6">Create a Checkout Session for web-based
+                            payments.</p>
+
+                        <div
+                            class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4 mb-4 font-mono text-xs overflow-x-auto text-gray-300">
+                            { "amount": 25.0, "currency": "usd", "success_url": "https://example.com/success" }
+                        </div>
+
+                        <div class="flex justify-end">
+                            <button
+                                @click="testEndpoint('/api/create-checkout-session/', { amount: 25.0, currency: 'usd', success_url: 'https://example.com/success' })"
+                                class="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors text-sm font-medium">
+                                <i class="fas fa-play mr-2"></i> Test Endpoint
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center py-8 text-sm text-gray-500 dark:text-gray-400">
+        &copy; 2026 Tutor Finder API. Powered by Django & Stripe.
+    </footer>
+
+    <script>
+        function apiTester() {
+            return {
+                showModal: false,
+                isLoading: false,
+                responseText: '',
+                responseStatus: 0,
+
+                async testEndpoint(url, body) {
+                    this.showModal = true;
+                    this.isLoading = true;
+                    this.responseText = '';
+                    this.responseStatus = 0;
+
+                    try {
+                        const response = await fetch(url, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                // Add CSRF token if needed, but endpoint is csrf_exempt
+                            },
+                            body: JSON.stringify(body)
+                        });
+
+                        this.responseStatus = response.status;
+                        const data = await response.json();
+                        this.responseText = JSON.stringify(data, null, 2);
+                    } catch (error) {
+                        this.responseText = 'Error: ' + error.message;
+                        this.responseStatus = 0;
+                    } finally {
+                        this.isLoading = false;
+                    }
+                }
+            }
+        }
+    </script>
+
+</body>
+
+</html>
